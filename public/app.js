@@ -1,3 +1,9 @@
+const taskPriorityInput = document.getElementById('task-priority');
+const PRIORITY_LABELS = {
+  high: 'Haute',
+  medium: 'Moyenne',
+  low: 'Basse'
+};
 const taskForm = document.getElementById('task-form');
 const taskTitleInput = document.getElementById('task-title');
 const taskList = document.getElementById('task-list');
@@ -51,10 +57,19 @@ function renderTasks() {
     const li = document.createElement('li');
     li.className = `task-item ${task.status === 'done' ? 'done' : ''}`;
 
-    const span = document.createElement('span');
-    span.className = 'title';
-    span.textContent = task.title;
+    const info = document.createElement('div');
+info.className = 'task-info';
 
+const span = document.createElement('span');
+span.className = 'title';
+span.textContent = task.title;
+
+const priority = task.priority || 'medium';
+const badge = document.createElement('span');
+badge.className = `badge badge-${priority}`;
+badge.textContent = PRIORITY_LABELS[priority] || 'Moyenne';
+
+info.append(span, badge);
     const actions = document.createElement('div');
     actions.className = 'actions';
 
@@ -99,7 +114,7 @@ function renderTasks() {
     };
 
     actions.append(toggleBtn, editBtn, deleteBtn);
-    li.append(span, actions);
+    li.append(info, actions);
     taskList.appendChild(li);
   });
 }
@@ -128,7 +143,7 @@ searchInput.addEventListener('input', (e) => {
 // Ajouter une nouvelle tâche
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const title = taskTitleInput.value.trim();
+  /*const title = taskTitleInput.value.trim();
   if (!title) return;
 
   await fetch('/api/tasks', {
@@ -138,7 +153,21 @@ taskForm.addEventListener('submit', async (e) => {
   });
 
   taskTitleInput.value = '';
-  loadTasks();
+  loadTasks();*/
+const title = taskTitleInput.value.trim();
+const priority = taskPriorityInput.value;
+if (!title) return;
+
+await fetch('/api/tasks', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ title, priority })
+});
+
+taskTitleInput.value = '';
+taskPriorityInput.value = 'medium';
+loadTasks();
+
 });
 
 // Chargement initial
