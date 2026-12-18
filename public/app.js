@@ -64,6 +64,23 @@ function renderTasks() {
       });
       loadTasks();
     };
+    // Bouton Modifier
+    const editBtn = document.createElement('button');
+    editBtn.className = 'btn-small btn-edit';
+    editBtn.textContent = 'Modifier';
+    editBtn.onclick = async () => {
+      const newTitle = prompt('Nouveau titre de la tâche :', task.title);
+      if (newTitle === null) return; // L'utilisateur a cliqué sur Annuler
+      const trimmed = newTitle.trim();
+      if (!trimmed) return;
+
+      await fetch(`/api/tasks/${task.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: trimmed })
+      });
+      loadTasks();
+    };
 
     // Bouton Supprimer
     const deleteBtn = document.createElement('button');
@@ -74,7 +91,7 @@ function renderTasks() {
       loadTasks();
     };
 
-    actions.append(toggleBtn, deleteBtn);
+    actions.append(toggleBtn, editBtn, deleteBtn);
     li.append(span, actions);
     taskList.appendChild(li);
   });

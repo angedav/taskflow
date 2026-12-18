@@ -142,3 +142,10 @@ button:hover {
   font-size: 0.95rem;
   padding: 20px 0;
 }
+.btn-edit {
+  background: #f59e0b;
+}
+
+.btn-edit:hover {
+  background: #d97706;
+}
