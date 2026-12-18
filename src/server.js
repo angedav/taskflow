@@ -1,30 +1,51 @@
 require('dotenv').config();
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Chemin vers notre fichier de stockage JSON
+const DATA_FILE = path.join(__dirname, '..', 'data', 'tasks.json');
+
 app.use(express.json());
-app.use(express.static('public')); // Sert les fichiers HTML, CSS et JS du dossier public/
+app.use(express.static('public'));
 
-// Notre fausse base de données en mémoire (un simple tableau pour commencer)
-let tasks = [
-  { id: 1, title: 'Apprendre le Vibe Coding', status: 'done' },
-  { id: 2, title: 'Créer l’API de TaskFlow', status: 'in_progress' }
-];
-let nextId = 3;
+// Lire les tâches depuis data/tasks.json (ou créer le fichier s'il n'existe pas)
+function loadTasks() {
+  if (!fs.existsSync(DATA_FILE)) {
+    const initialTasks = [
+      { id: 1, title: 'Apprendre le Vibe Coding', status: 'done' },
+      { id: 2, title: 'Rendre TaskFlow persistant', status: 'in_progress' }
+    ];
+    saveTasks(initialTasks);
+    return initialTasks;
+  }
+  const raw = fs.readFileSync(DATA_FILE, 'utf-8');
+  return JSON.parse(raw);
+}
 
-// Route de test existante
+// Écrire la liste des tâches dans data/tasks.json
+function saveTasks(tasks) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(tasks, null, 2), 'utf-8');
+}
+
+// Chargement initial au démarrage du serveur
+let tasks = loadTasks();
+let nextId = tasks.length > 0 ? Math.max(...tasks.map((t) => t.id)) + 1 : 1;
+
+// Route de santé
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Bienvenue sur TaskFlow API !' });
 });
 
-// 1. LIRE (READ) : récupérer toutes les tâches
+// 1. LIRE : récupérer toutes les tâches
 app.get('/api/tasks', (req, res) => {
   res.json(tasks);
 });
 
-// 2. CRÉER (CREATE) : ajouter une nouvelle tâche
+// 2. CRÉER : ajouter une nouvelle tâche et sauvegarder
 app.post('/api/tasks', (req, res) => {
   const { title } = req.body;
   if (!title || title.trim() === '') {
@@ -36,10 +57,11 @@ app.post('/api/tasks', (req, res) => {
     status: 'todo'
   };
   tasks.push(newTask);
+  saveTasks(tasks);
   res.status(201).json(newTask);
 });
 
-// 3. MODIFIER (UPDATE) : changer le statut d'une tâche
+// 3. MODIFIER : changer le titre ou le statut et sauvegarder
 app.patch('/api/tasks/:id', (req, res) => {
   const id = Number(req.params.id);
   const { status, title } = req.body;
@@ -51,10 +73,11 @@ app.patch('/api/tasks/:id', (req, res) => {
   if (title !== undefined) task.title = title.trim();
   if (status !== undefined) task.status = status;
 
+  saveTasks(tasks);
   res.json(task);
 });
 
-// 4. SUPPRIMER (DELETE) : effacer une tâche
+// 4. SUPPRIMER : effacer une tâche et sauvegarder
 app.delete('/api/tasks/:id', (req, res) => {
   const id = Number(req.params.id);
   const index = tasks.findIndex((t) => t.id === id);
@@ -63,6 +86,7 @@ app.delete('/api/tasks/:id', (req, res) => {
     return res.status(404).json({ error: 'Tâche introuvable.' });
   }
   tasks.splice(index, 1);
+  saveTasks(tasks);
   res.status(204).send();
 });
 

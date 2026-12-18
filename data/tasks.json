@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "title": "Apprendre le Vibe Coding",
+    "status": "done"
+  },
+  {
+    "id": 2,
+    "title": "Rendre TaskFlow persistant",
+    "status": "in_progress"
+  },
+  {
+    "id": 3,
+    "title": "Tester la sauvegarde",
+    "status": "todo"
+  }
+]
