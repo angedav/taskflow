@@ -5,6 +5,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use(express.static('public')); // Sert les fichiers HTML, CSS et JS du dossier public/
 
 // Notre fausse base de données en mémoire (un simple tableau pour commencer)
 let tasks = [
