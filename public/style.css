@@ -101,3 +101,44 @@ button:hover {
 .btn-delete {
   background: #ef4444;
 }
+.stats {
+  display: flex;
+  justify-content: space-between;
+  background: #eff6ff;
+  color: #1e40af;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 14px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-btn {
+  flex: 1;
+  background: #e5e7eb;
+  color: #374151;
+  font-weight: 500;
+  padding: 8px;
+  font-size: 0.9rem;
+}
+
+.filter-btn:hover {
+  background: #d1d5db;
+}
+
+.filter-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.empty-message {
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.95rem;
+  padding: 20px 0;
+}

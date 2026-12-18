@@ -1,14 +1,46 @@
 const taskForm = document.getElementById('task-form');
 const taskTitleInput = document.getElementById('task-title');
 const taskList = document.getElementById('task-list');
+const countTotal = document.getElementById('count-total');
+const countTodo = document.getElementById('count-todo');
+const countDone = document.getElementById('count-done');
+const filterButtons = document.querySelectorAll('.filter-btn');
 
-// Charger et afficher toutes les tâches depuis l'API
-async function loadTasks() {
-  const res = await fetch('/api/tasks');
-  const tasks = await res.json();
+let allTasks = [];
+let currentFilter = 'all';
+
+// Mettre à jour les 3 compteurs
+function updateStats() {
+  const total = allTasks.length;
+  const done = allTasks.filter((t) => t.status === 'done').length;
+  const todo = total - done;
+
+  countTotal.textContent = total;
+  countTodo.textContent = todo;
+  countDone.textContent = done;
+}
+
+// Afficher les tâches selon le filtre actif
+function renderTasks() {
+  updateStats();
+
+  const filtered = allTasks.filter((task) => {
+    if (currentFilter === 'todo') return task.status !== 'done';
+    if (currentFilter === 'done') return task.status === 'done';
+    return true;
+  });
 
   taskList.innerHTML = '';
-  tasks.forEach((task) => {
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'empty-message';
+    empty.textContent = 'Aucune tâche dans cette catégorie.';
+    taskList.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((task) => {
     const li = document.createElement('li');
     li.className = `task-item ${task.status === 'done' ? 'done' : ''}`;
 
@@ -48,7 +80,24 @@ async function loadTasks() {
   });
 }
 
-// Ajouter une nouvelle tâche via le formulaire
+// Charger les tâches depuis l'API
+async function loadTasks() {
+  const res = await fetch('/api/tasks');
+  allTasks = await res.json();
+  renderTasks();
+}
+
+// Gestion du clic sur les boutons de filtre
+filterButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filterButtons.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderTasks();
+  });
+});
+
+// Ajouter une nouvelle tâche
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const title = taskTitleInput.value.trim();
@@ -64,5 +113,5 @@ taskForm.addEventListener('submit', async (e) => {
   loadTasks();
 });
 
-// Chargement initial à l'ouverture de la page
+// Chargement initial
 loadTasks();

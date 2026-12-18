@@ -10,7 +10,7 @@
   <div class="container">
     <header>
       <h1>TaskFlow</h1>
-      <p>Gère tes tâches simplement, connectées à ton API Express.</p>
+      <p>Gère tes tâches simplement, sauvegardées automatiquement.</p>
     </header>
 
     <form id="task-form">
@@ -22,6 +22,20 @@
       />
       <button type="submit">Ajouter</button>
     </form>
+
+    <!-- Barre de compteurs -->
+    <div class="stats" id="task-stats">
+      <span>Total : <strong id="count-total">0</strong></span>
+      <span>À faire : <strong id="count-todo">0</strong></span>
+      <span>Terminées : <strong id="count-done">0</strong></span>
+    </div>
+
+    <!-- Boutons de filtre -->
+    <div class="filters">
+      <button type="button" class="filter-btn active" data-filter="all">Toutes</button>
+      <button type="button" class="filter-btn" data-filter="todo">À faire</button>
+      <button type="button" class="filter-btn" data-filter="done">Terminées</button>
+    </div>
 
     <ul id="task-list"></ul>
   </div>
