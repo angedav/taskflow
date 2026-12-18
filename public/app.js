@@ -5,7 +5,9 @@ const countTotal = document.getElementById('count-total');
 const countTodo = document.getElementById('count-todo');
 const countDone = document.getElementById('count-done');
 const filterButtons = document.querySelectorAll('.filter-btn');
+const searchInput = document.getElementById('search-input');
 
+let searchQuery = '';
 let allTasks = [];
 let currentFilter = 'all';
 
@@ -25,10 +27,15 @@ function renderTasks() {
   updateStats();
 
   const filtered = allTasks.filter((task) => {
-    if (currentFilter === 'todo') return task.status !== 'done';
-    if (currentFilter === 'done') return task.status === 'done';
-    return true;
-  });
+  const matchesFilter =
+    currentFilter === 'todo'
+      ? task.status !== 'done'
+      : currentFilter === 'done'
+      ? task.status === 'done'
+      : true;
+  const matchesSearch = task.title.toLowerCase().includes(searchQuery);
+  return matchesFilter && matchesSearch;
+});
 
   taskList.innerHTML = '';
 
@@ -113,7 +120,11 @@ filterButtons.forEach((btn) => {
     renderTasks();
   });
 });
-
+// Recherche en temps réel
+searchInput.addEventListener('input', (e) => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  renderTasks();
+});
 // Ajouter une nouvelle tâche
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();

@@ -149,3 +149,16 @@ button:hover {
 .btn-edit:hover {
   background: #d97706;
 }
+#search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+}
+
+#search-input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
