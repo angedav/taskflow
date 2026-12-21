@@ -47,7 +47,7 @@ app.get('/api/tasks', (req, res) => {
 
 // 2. CRÉER : ajouter une nouvelle tâche et sauvegarder
 app.post('/api/tasks', (req, res) => {
-  const { title, priority } = req.body;
+  const { title, priority, dueDate } = req.body;
   if (!title || title.trim() === '') {
     return res.status(400).json({ error: 'Le titre de la tâche est obligatoire.' });
   }
@@ -55,7 +55,8 @@ app.post('/api/tasks', (req, res) => {
     id: nextId++,
     title: title.trim(),
     status: 'todo',
-    priority: priority || 'medium'
+    priority: priority || 'medium',
+    dueDate: dueDate || null
   };
   tasks.push(newTask);
   saveTasks(tasks);
@@ -65,7 +66,7 @@ app.post('/api/tasks', (req, res) => {
 // 3. MODIFIER : changer le titre ou le statut et sauvegarder
 app.patch('/api/tasks/:id', (req, res) => {
   const id = Number(req.params.id);
-  const { status, title, priority } = req.body;
+  const { status, title, priority, dueDate } = req.body;
   const task = tasks.find((t) => t.id === id);
 
   if (!task) {
@@ -74,6 +75,7 @@ app.patch('/api/tasks/:id', (req, res) => {
   if (title !== undefined) task.title = title.trim();
   if (status !== undefined) task.status = status;
   if (priority !== undefined) task.priority = priority;
+  if (dueDate !== undefined) task.dueDate = dueDate || null;
 
   saveTasks(tasks);
   res.json(task);

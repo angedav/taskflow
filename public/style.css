@@ -198,3 +198,24 @@ button:hover {
   background: #dcfce7;
   color: #15803d;
 }
+#task-form {
+  flex-wrap: wrap;
+}
+
+#task-due-date {
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: #ffffff;
+}
+
+.due-date {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.due-date.overdue {
+  color: #b91c1c;
+  font-weight: 600;
+}

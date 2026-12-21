@@ -1,3 +1,4 @@
+const taskDueDateInput = document.getElementById('task-due-date');
 const taskPriorityInput = document.getElementById('task-priority');
 const PRIORITY_LABELS = {
   high: 'Haute',
@@ -70,6 +71,18 @@ badge.className = `badge badge-${priority}`;
 badge.textContent = PRIORITY_LABELS[priority] || 'Moyenne';
 
 info.append(span, badge);
+if (task.dueDate) {
+      const dateSpan = document.createElement('span');
+      const today = new Date().toISOString().split('T')[0];
+      const isOverdue = task.status !== 'done' && task.dueDate < today;
+
+      dateSpan.className = `due-date ${isOverdue ? 'overdue' : ''}`;
+      const [year, month, day] = task.dueDate.split('-');
+      dateSpan.textContent = isOverdue
+        ? `Échéance dépassée : ${day}/${month}/${year}`
+        : `Échéance : ${day}/${month}/${year}`;
+      info.appendChild(dateSpan);
+    }
     const actions = document.createElement('div');
     actions.className = 'actions';
 
@@ -143,31 +156,21 @@ searchInput.addEventListener('input', (e) => {
 // Ajouter une nouvelle tâche
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  /*const title = taskTitleInput.value.trim();
+  const title = taskTitleInput.value.trim();
+  const priority = taskPriorityInput.value;
+  const dueDate = taskDueDateInput.value || null;
   if (!title) return;
 
   await fetch('/api/tasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title })
+    body: JSON.stringify({ title, priority, dueDate })
   });
 
   taskTitleInput.value = '';
-  loadTasks();*/
-const title = taskTitleInput.value.trim();
-const priority = taskPriorityInput.value;
-if (!title) return;
-
-await fetch('/api/tasks', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ title, priority })
-});
-
-taskTitleInput.value = '';
-taskPriorityInput.value = 'medium';
-loadTasks();
-
+  taskPriorityInput.value = 'medium';
+  taskDueDateInput.value = '';
+  loadTasks();
 });
 
 // Chargement initial
