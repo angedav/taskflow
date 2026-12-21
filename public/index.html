@@ -68,7 +68,21 @@
         id="search-input"
         placeholder="Rechercher une tâche..."
       />
+      <div class="controls-row">
+        <select id="filter-priority" aria-label="Filtrer par priorité">
+          <option value="all">Toutes les priorités</option>
+          <option value="high">Haute</option>
+          <option value="medium">Moyenne</option>
+          <option value="low">Basse</option>
+        </select>
 
+        <select id="sort-by" aria-label="Trier les tâches">
+          <option value="default">Tri : Ordre d'ajout</option>
+          <option value="priority">Tri : Priorité (Haute → Basse)</option>
+          <option value="dueDate">Tri : Échéance (plus proche)</option>
+        </select>
+        
+      </div>
       <ul id="task-list"></ul>
     </section>
   </div>

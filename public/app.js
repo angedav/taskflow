@@ -22,6 +22,14 @@ const countTodo = document.getElementById('count-todo');
 const countDone = document.getElementById('count-done');
 const filterButtons = document.querySelectorAll('.filters .filter-btn');
 const searchInput = document.getElementById('search-input');
+const filterPrioritySelect = document.getElementById('filter-priority');
+const sortBySelect = document.getElementById('sort-by');
+
+const PRIORITY_ORDER = {
+  high: 1,
+  medium: 2,
+  low: 3
+};
 
 const PRIORITY_LABELS = {
   high: 'Haute',
@@ -145,7 +153,11 @@ function updateStats() {
 function renderTasks() {
   updateStats();
 
-  const filtered = allTasks.filter((task) => {
+  const selectedPriority = filterPrioritySelect.value;
+const sortBy = sortBySelect.value;
+
+const filtered = allTasks
+  .filter((task) => {
     const matchesFilter =
       currentFilter === 'todo'
         ? task.status !== 'done'
@@ -153,7 +165,23 @@ function renderTasks() {
         ? task.status === 'done'
         : true;
     const matchesSearch = task.title.toLowerCase().includes(searchQuery);
-    return matchesFilter && matchesSearch;
+    const matchesPriority =
+      selectedPriority === 'all' || (task.priority || 'medium') === selectedPriority;
+    return matchesFilter && matchesSearch && matchesPriority;
+  })
+  .sort((a, b) => {
+    if (sortBy === 'priority') {
+      const pa = PRIORITY_ORDER[a.priority || 'medium'] || 2;
+      const pb = PRIORITY_ORDER[b.priority || 'medium'] || 2;
+      return pa - pb;
+    }
+    if (sortBy === 'dueDate') {
+      if (!a.dueDate && !b.dueDate) return 0;
+      if (!a.dueDate) return 1; // Tâches sans date à la fin
+      if (!b.dueDate) return -1;
+      return a.dueDate.localeCompare(b.dueDate);
+    }
+    return a.id - b.id; // Ordre d'ajout par défaut
   });
 
   taskList.innerHTML = '';
@@ -285,6 +313,7 @@ taskForm.addEventListener('submit', async (e) => {
   taskDueDateInput.value = '';
   loadTasks();
 });
-
+filterPrioritySelect.addEventListener('change', renderTasks);
+sortBySelect.addEventListener('change', renderTasks);
 // Vérifier si l'utilisateur est déjà connecté au chargement
 updateView();
