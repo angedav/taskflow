@@ -7,7 +7,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+
   <div class="container">
+
     <header>
       <h1>TaskFlow</h1>
       <p>Gère tes tâches simplement, sauvegardées dans SQLite.</p>
@@ -68,6 +70,7 @@
         id="search-input"
         placeholder="Rechercher une tâche..."
       />
+
       <div class="controls-row">
         <select id="filter-priority" aria-label="Filtrer par priorité">
           <option value="all">Toutes les priorités</option>
@@ -81,10 +84,38 @@
           <option value="priority">Tri : Priorité (Haute → Basse)</option>
           <option value="dueDate">Tri : Échéance (plus proche)</option>
         </select>
-        
+
       </div>
       <ul id="task-list"></ul>
     </section>
+  <!-- Modale d'édition complète d'une tâche -->
+    <div id="edit-modal" class="modal-overlay" hidden>
+      <div class="modal-card">
+        <h2>Modifier la tâche</h2>
+        <form id="edit-form">
+          <input type="hidden" id="edit-id" />
+
+          <label for="edit-title">Titre</label>
+          <input type="text" id="edit-title" required />
+
+          <label for="edit-priority">Priorité</label>
+          <select id="edit-priority">
+            <option value="high">Haute</option>
+            <option value="medium">Moyenne</option>
+            <option value="low">Basse</option>
+          </select>
+
+          <label for="edit-due-date">Date d'échéance (optionnelle)</label>
+          <input type="date" id="edit-due-date" />
+
+          <div class="modal-actions">
+            <button type="button" id="edit-cancel" class="btn-small btn-cancel">Annuler</button>
+            <button type="submit" class="btn-small btn-save">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <script src="app.js"></script>

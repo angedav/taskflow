@@ -24,7 +24,14 @@ const filterButtons = document.querySelectorAll('.filters .filter-btn');
 const searchInput = document.getElementById('search-input');
 const filterPrioritySelect = document.getElementById('filter-priority');
 const sortBySelect = document.getElementById('sort-by');
-
+// Éléments de la modale d'édition
+const editModal = document.getElementById('edit-modal');
+const editForm = document.getElementById('edit-form');
+const editIdInput = document.getElementById('edit-id');
+const editTitleInput = document.getElementById('edit-title');
+const editPriorityInput = document.getElementById('edit-priority');
+const editDueDateInput = document.getElementById('edit-due-date');
+const editCancelBtn = document.getElementById('edit-cancel');
 const PRIORITY_ORDER = {
   high: 1,
   medium: 2,
@@ -244,18 +251,14 @@ const filtered = allTasks
     const editBtn = document.createElement('button');
     editBtn.className = 'btn-small btn-edit';
     editBtn.textContent = 'Modifier';
-    editBtn.onclick = async () => {
-      const newTitle = prompt('Nouveau titre de la tâche :', task.title);
-      if (newTitle === null) return;
-      const trimmed = newTitle.trim();
-      if (!trimmed) return;
-      await apiFetch(`/api/tasks/${task.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: trimmed })
-      });
-      loadTasks();
-    };
+    editBtn.onclick = () => {
+    editIdInput.value = task.id;
+    editTitleInput.value = task.title;
+    editPriorityInput.value = task.priority || 'medium';
+    editDueDateInput.value = task.dueDate || '';
+    editModal.hidden = false;
+    editTitleInput.focus();
+};
 
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'btn-small btn-delete';
@@ -315,5 +318,35 @@ taskForm.addEventListener('submit', async (e) => {
 });
 filterPrioritySelect.addEventListener('change', renderTasks);
 sortBySelect.addEventListener('change', renderTasks);
+
+// Fermer la modale d'édition
+editCancelBtn.addEventListener('click', () => {
+  editModal.hidden = true;
+});
+
+editModal.addEventListener('click', (e) => {
+  if (e.target === editModal) {
+    editModal.hidden = true;
+  }
+});
+
+// Enregistrer la modification complète (titre, priorité, échéance)
+editForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = editIdInput.value;
+  const title = editTitleInput.value.trim();
+  const priority = editPriorityInput.value;
+  const dueDate = editDueDateInput.value || null;
+  if (!title) return;
+
+  await apiFetch(`/api/tasks/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, priority, dueDate })
+  });
+
+  editModal.hidden = true;
+  loadTasks();
+});
 // Vérifier si l'utilisateur est déjà connecté au chargement
 updateView();
