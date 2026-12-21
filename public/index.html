@@ -10,45 +10,67 @@
   <div class="container">
     <header>
       <h1>TaskFlow</h1>
-      <p>Gère tes tâches simplement, sauvegardées automatiquement.</p>
+      <p>Gère tes tâches simplement, sauvegardées dans SQLite.</p>
     </header>
 
-    <form id="task-form">
+    <!-- Écran de connexion / inscription -->
+    <section id="auth-section">
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="filter-btn active">Connexion</button>
+        <button type="button" id="tab-register" class="filter-btn">Inscription</button>
+      </div>
+
+      <form id="auth-form">
+        <input type="email" id="auth-email" placeholder="Ton email" required />
+        <input type="password" id="auth-password" placeholder="Mot de passe (4 car. min.)" required />
+        <p id="auth-error" class="auth-error"></p>
+        <button type="submit" id="auth-submit">Se connecter</button>
+      </form>
+    </section>
+
+    <!-- Application principale (masquée tant que non connecté) -->
+    <section id="app-section" hidden>
+      <div class="user-bar">
+        <span id="user-email"></span>
+        <button type="button" id="logout-btn" class="btn-small btn-delete">Déconnexion</button>
+      </div>
+
+      <form id="task-form">
+        <input
+          type="text"
+          id="task-title"
+          placeholder="Nouvelle tâche..."
+          required
+        />
+        <select id="task-priority" aria-label="Priorité">
+          <option value="high">Haute</option>
+          <option value="medium" selected>Moyenne</option>
+          <option value="low">Basse</option>
+        </select>
+        <input type="date" id="task-due-date" aria-label="Date d'échéance" />
+        <button type="submit">Ajouter</button>
+      </form>
+
+      <div class="stats" id="task-stats">
+        <span>Total : <strong id="count-total">0</strong></span>
+        <span>À faire : <strong id="count-todo">0</strong></span>
+        <span>Terminées : <strong id="count-done">0</strong></span>
+      </div>
+
+      <div class="filters">
+        <button type="button" class="filter-btn active" data-filter="all">Toutes</button>
+        <button type="button" class="filter-btn" data-filter="todo">À faire</button>
+        <button type="button" class="filter-btn" data-filter="done">Terminées</button>
+      </div>
+
       <input
         type="text"
-        id="task-title"
-        placeholder="Nouvelle tâche..."
-        required
+        id="search-input"
+        placeholder="Rechercher une tâche..."
       />
-      <select id="task-priority" aria-label="Priorité">
-        <option value="high">Haute</option>
-        <option value="medium" selected>Moyenne</option>
-        <option value="low">Basse</option>
-      </select>
-      <input type="date" id="task-due-date" aria-label="Date d'échéance" />
-      <button type="submit">Ajouter</button>
-    </form>
 
-    <!-- Barre de compteurs -->
-    <div class="stats" id="task-stats">
-      <span>Total : <strong id="count-total">0</strong></span>
-      <span>À faire : <strong id="count-todo">0</strong></span>
-      <span>Terminées : <strong id="count-done">0</strong></span>
-    </div>
-
-    <!-- Boutons de filtre -->
-    <div class="filters">
-      <button type="button" class="filter-btn active" data-filter="all">Toutes</button>
-      <button type="button" class="filter-btn" data-filter="todo">À faire</button>
-      <button type="button" class="filter-btn" data-filter="done">Terminées</button>
-    </div>
-<!-- Champ de recherche -->
-    <input
-      type="text"
-      id="search-input"
-      placeholder="Rechercher une tâche..."
-    />
-    <ul id="task-list"></ul>
+      <ul id="task-list"></ul>
+    </section>
   </div>
 
   <script src="app.js"></script>

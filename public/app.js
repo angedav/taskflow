@@ -1,48 +1,160 @@
-const taskDueDateInput = document.getElementById('task-due-date');
+// Éléments d'authentification
+const authSection = document.getElementById('auth-section');
+const appSection = document.getElementById('app-section');
+const tabLogin = document.getElementById('tab-login');
+const tabRegister = document.getElementById('tab-register');
+const authForm = document.getElementById('auth-form');
+const authEmail = document.getElementById('auth-email');
+const authPassword = document.getElementById('auth-password');
+const authSubmit = document.getElementById('auth-submit');
+const authError = document.getElementById('auth-error');
+const userEmailSpan = document.getElementById('user-email');
+const logoutBtn = document.getElementById('logout-btn');
+
+// Éléments des tâches
+const taskForm = document.getElementById('task-form');
+const taskTitleInput = document.getElementById('task-title');
 const taskPriorityInput = document.getElementById('task-priority');
+const taskDueDateInput = document.getElementById('task-due-date');
+const taskList = document.getElementById('task-list');
+const countTotal = document.getElementById('count-total');
+const countTodo = document.getElementById('count-todo');
+const countDone = document.getElementById('count-done');
+const filterButtons = document.querySelectorAll('.filters .filter-btn');
+const searchInput = document.getElementById('search-input');
+
 const PRIORITY_LABELS = {
   high: 'Haute',
   medium: 'Moyenne',
   low: 'Basse'
 };
-const taskForm = document.getElementById('task-form');
-const taskTitleInput = document.getElementById('task-title');
-const taskList = document.getElementById('task-list');
-const countTotal = document.getElementById('count-total');
-const countTodo = document.getElementById('count-todo');
-const countDone = document.getElementById('count-done');
-const filterButtons = document.querySelectorAll('.filter-btn');
-const searchInput = document.getElementById('search-input');
 
-let searchQuery = '';
+let authMode = 'login'; // 'login' ou 'register'
 let allTasks = [];
 let currentFilter = 'all';
+let searchQuery = '';
+
+// Helpers pour stocker / lire / effacer la session
+function getToken() {
+  return localStorage.getItem('taskflow_token');
+}
+
+function getUserEmail() {
+  return localStorage.getItem('taskflow_email');
+}
+
+function saveSession(token, email) {
+  localStorage.setItem('taskflow_token', token);
+  localStorage.setItem('taskflow_email', email);
+}
+
+function clearSession() {
+  localStorage.removeItem('taskflow_token');
+  localStorage.removeItem('taskflow_email');
+  allTasks = [];
+  updateView();
+}
+
+// Basculer entre l'écran de connexion et l'application
+function updateView() {
+  const token = getToken();
+  if (token) {
+    authSection.hidden = true;
+    appSection.hidden = false;
+    userEmailSpan.textContent = getUserEmail() || 'Utilisateur connecté';
+    loadTasks();
+  } else {
+    authSection.hidden = false;
+    appSection.hidden = true;
+    authError.textContent = '';
+  }
+}
+
+// Wrapper fetch qui ajoute automatiquement le token JWT
+async function apiFetch(url, options = {}) {
+  const headers = {
+    ...(options.headers || {}),
+    Authorization: `Bearer ${getToken()}`
+  };
+  const res = await fetch(url, { ...options, headers });
+  if (res.status === 401) {
+    clearSession();
+    throw new Error('Session expirée.');
+  }
+  return res;
+}
+
+// Onglets Connexion / Inscription
+tabLogin.addEventListener('click', () => {
+  authMode = 'login';
+  tabLogin.classList.add('active');
+  tabRegister.classList.remove('active');
+  authSubmit.textContent = 'Se connecter';
+  authError.textContent = '';
+});
+
+tabRegister.addEventListener('click', () => {
+  authMode = 'register';
+  tabRegister.classList.add('active');
+  tabLogin.classList.remove('active');
+  authSubmit.textContent = "S'inscrire";
+  authError.textContent = '';
+});
+
+// Envoi du formulaire de connexion / inscription
+authForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  authError.textContent = '';
+
+  const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: authEmail.value.trim(),
+      password: authPassword.value
+    })
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    authError.textContent = data.error || 'Une erreur est survenue.';
+    return;
+  }
+
+  saveSession(data.token, data.user.email);
+  authPassword.value = '';
+  updateView();
+});
+
+// Déconnexion
+logoutBtn.addEventListener('click', () => {
+  clearSession();
+});
 
 // Mettre à jour les 3 compteurs
 function updateStats() {
   const total = allTasks.length;
   const done = allTasks.filter((t) => t.status === 'done').length;
-  const todo = total - done;
-
   countTotal.textContent = total;
-  countTodo.textContent = todo;
+  countTodo.textContent = total - done;
   countDone.textContent = done;
 }
 
-// Afficher les tâches selon le filtre actif
+// Afficher les tâches selon le filtre et la recherche
 function renderTasks() {
   updateStats();
 
   const filtered = allTasks.filter((task) => {
-  const matchesFilter =
-    currentFilter === 'todo'
-      ? task.status !== 'done'
-      : currentFilter === 'done'
-      ? task.status === 'done'
-      : true;
-  const matchesSearch = task.title.toLowerCase().includes(searchQuery);
-  return matchesFilter && matchesSearch;
-});
+    const matchesFilter =
+      currentFilter === 'todo'
+        ? task.status !== 'done'
+        : currentFilter === 'done'
+        ? task.status === 'done'
+        : true;
+    const matchesSearch = task.title.toLowerCase().includes(searchQuery);
+    return matchesFilter && matchesSearch;
+  });
 
   taskList.innerHTML = '';
 
@@ -59,19 +171,20 @@ function renderTasks() {
     li.className = `task-item ${task.status === 'done' ? 'done' : ''}`;
 
     const info = document.createElement('div');
-info.className = 'task-info';
+    info.className = 'task-info';
 
-const span = document.createElement('span');
-span.className = 'title';
-span.textContent = task.title;
+    const span = document.createElement('span');
+    span.className = 'title';
+    span.textContent = task.title;
 
-const priority = task.priority || 'medium';
-const badge = document.createElement('span');
-badge.className = `badge badge-${priority}`;
-badge.textContent = PRIORITY_LABELS[priority] || 'Moyenne';
+    const priority = task.priority || 'medium';
+    const badge = document.createElement('span');
+    badge.className = `badge badge-${priority}`;
+    badge.textContent = PRIORITY_LABELS[priority] || 'Moyenne';
 
-info.append(span, badge);
-if (task.dueDate) {
+    info.append(span, badge);
+
+    if (task.dueDate) {
       const dateSpan = document.createElement('span');
       const today = new Date().toISOString().split('T')[0];
       const isOverdue = task.status !== 'done' && task.dueDate < today;
@@ -83,33 +196,32 @@ if (task.dueDate) {
         : `Échéance : ${day}/${month}/${year}`;
       info.appendChild(dateSpan);
     }
+
     const actions = document.createElement('div');
     actions.className = 'actions';
 
-    // Bouton Terminer / Réouvrir
     const toggleBtn = document.createElement('button');
     toggleBtn.className = 'btn-small btn-toggle';
     toggleBtn.textContent = task.status === 'done' ? 'Réouvrir' : 'Terminer';
     toggleBtn.onclick = async () => {
       const newStatus = task.status === 'done' ? 'todo' : 'done';
-      await fetch(`/api/tasks/${task.id}`, {
+      await apiFetch(`/api/tasks/${task.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
       });
       loadTasks();
     };
-    // Bouton Modifier
+
     const editBtn = document.createElement('button');
     editBtn.className = 'btn-small btn-edit';
     editBtn.textContent = 'Modifier';
     editBtn.onclick = async () => {
       const newTitle = prompt('Nouveau titre de la tâche :', task.title);
-      if (newTitle === null) return; // L'utilisateur a cliqué sur Annuler
+      if (newTitle === null) return;
       const trimmed = newTitle.trim();
       if (!trimmed) return;
-
-      await fetch(`/api/tasks/${task.id}`, {
+      await apiFetch(`/api/tasks/${task.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: trimmed })
@@ -117,12 +229,11 @@ if (task.dueDate) {
       loadTasks();
     };
 
-    // Bouton Supprimer
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'btn-small btn-delete';
     deleteBtn.textContent = 'Supprimer';
     deleteBtn.onclick = async () => {
-      await fetch(`/api/tasks/${task.id}`, { method: 'DELETE' });
+      await apiFetch(`/api/tasks/${task.id}`, { method: 'DELETE' });
       loadTasks();
     };
 
@@ -132,14 +243,16 @@ if (task.dueDate) {
   });
 }
 
-// Charger les tâches depuis l'API
 async function loadTasks() {
-  const res = await fetch('/api/tasks');
-  allTasks = await res.json();
-  renderTasks();
+  try {
+    const res = await apiFetch('/api/tasks');
+    allTasks = await res.json();
+    renderTasks();
+  } catch {
+    // Session expirée déjà gérée dans apiFetch
+  }
 }
 
-// Gestion du clic sur les boutons de filtre
 filterButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     filterButtons.forEach((b) => b.classList.remove('active'));
@@ -148,12 +261,12 @@ filterButtons.forEach((btn) => {
     renderTasks();
   });
 });
-// Recherche en temps réel
+
 searchInput.addEventListener('input', (e) => {
   searchQuery = e.target.value.trim().toLowerCase();
   renderTasks();
 });
-// Ajouter une nouvelle tâche
+
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const title = taskTitleInput.value.trim();
@@ -161,7 +274,7 @@ taskForm.addEventListener('submit', async (e) => {
   const dueDate = taskDueDateInput.value || null;
   if (!title) return;
 
-  await fetch('/api/tasks', {
+  await apiFetch('/api/tasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ title, priority, dueDate })
@@ -173,5 +286,5 @@ taskForm.addEventListener('submit', async (e) => {
   loadTasks();
 });
 
-// Chargement initial
-loadTasks();
+// Vérifier si l'utilisateur est déjà connecté au chargement
+updateView();
